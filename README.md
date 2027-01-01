@@ -35,6 +35,13 @@ dotnet run --project tools/Caldril.ServiceGen -- --contracts services \
   --header services.h --csharp Services [--check]
 ```
 
+For a host-defined service, add `--embedding <directory>` to generate a TypeScript client
+and a C header. For example, a service named `catalog` generates `catalog.ts` and `catalog.h`.
+Include the header with the Caldril embedding SDK. Use `caldril_bind_catalog` with a C
+callback table or a C++17 object for scalar fields. In either language,
+`caldril_service_catalog` takes a raw dispatcher that can also handle records. Lists are
+unsupported in this mode. Use `--check` to verify that checked-in clients still match.
+
 Kinds 1 through 15 belong to Caldril's own contracts; 16 upward belong to whichever host defines
 them. A field's type is a scalar (`i32`, `i64`, `f32`, `f64`, `string`, `bytes`), a record the
 contract declares, or a list of either.

@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 
 namespace Caldril.ServiceGen;
@@ -299,21 +298,12 @@ public static class ServiceContracts
     // that happen to choose the same kind number are still told apart when a
     // client binds (CONTRACT-SERVICE-004). The name is the identity, not the
     // number.
-    public static string QualifiedName(ServiceContract contract) => "rill.service." + contract.Service;
+    public static string QualifiedName(ServiceContract contract) => Embedding.GuestModule.QualifiedName(contract.Service);
 
     // FNV-1a, 32-bit. Short enough to reimplement by hand in whatever language
     // a host is written in; collisions between two names a person chose are
     // not the threat this guards against, accidental version drift is.
-    public static uint ContractId(ServiceContract contract)
-    {
-        var hash = 2166136261u;
-        foreach (var value in Encoding.UTF8.GetBytes(QualifiedName(contract)))
-        {
-            hash ^= value;
-            hash *= 16777619u;
-        }
-        return hash;
-    }
+    public static uint ContractId(ServiceContract contract) => Embedding.GuestModule.ContractId(contract.Service);
 
     // Every right a grant for this service may carry: the union of its
     // operations' rights, plus delegate, which any grant may add.

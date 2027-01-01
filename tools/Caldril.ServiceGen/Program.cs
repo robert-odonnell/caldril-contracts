@@ -54,6 +54,19 @@ internal static class Program
             }
         }
 
+        if (options.EmbeddingDirectory is { } embedding)
+        {
+            if (contracts.Select(c => c.Service).Distinct(StringComparer.OrdinalIgnoreCase).Count() != contracts.Count)
+                throw new InvalidDataException("Service names must be unique across generated headers, ignoring case.");
+            foreach (var contract in contracts)
+            {
+                var client = Embedding.EmbeddingEmitter.Client(contract);
+                outputs[Path.Combine(embedding, contract.Service + ".ts")] = client;
+                outputs[Path.Combine(embedding, contract.Service + ".h")] =
+                    Embedding.EmbeddingEmitter.Header(contract, client);
+            }
+        }
+
         if (outputs.Count == 0)
         {
             // Validation alone is a useful answer: it is what a contract author
@@ -91,6 +104,7 @@ internal static class Program
         string Contracts,
         string? HeaderPath,
         string? CSharpDirectory,
+        string? EmbeddingDirectory,
         string CSharpNamespace,
         bool Check,
         bool ShowHelp)
@@ -105,6 +119,7 @@ internal static class Program
               --contracts <dir>   directory of *.json service contracts
               --header <file>     C++ constants for a host (services.h)
               --csharp <dir>      one interface, dispatcher and stub per contract
+              --embedding <dir>   TypeScript client and C/C++ binding for each custom service
               --csharp-namespace <n>  namespace for those (default Caldril.Hosting.Services)
               --check             report stale outputs instead of rewriting them
               --help              this text
@@ -115,6 +130,7 @@ internal static class Program
             string? contracts = null;
             string? header = null;
             string? csharp = null;
+            string? embedding = null;
             var csharpNamespace = CSharpEmitter.DefaultNamespace;
             var check = false;
 
@@ -124,7 +140,7 @@ internal static class Program
                 {
                     case "--help" or "-h":
                         return new Options(
-                            string.Empty, null, null,
+                            string.Empty, null, null, null,
                             CSharpEmitter.DefaultNamespace, false, true);
                     case "--check":
                         check = true;
@@ -138,6 +154,9 @@ internal static class Program
                     case "--csharp":
                         csharp = Next(args, ref index);
                         break;
+                    case "--embedding":
+                        embedding = Next(args, ref index);
+                        break;
                     case "--csharp-namespace":
                         csharpNamespace = Next(args, ref index);
                         break;
@@ -149,7 +168,7 @@ internal static class Program
             if (contracts is null)
                 throw new ArgumentException($"--contracts is required\n\n{Usage}");
             return new Options(
-                contracts, header, csharp, csharpNamespace, check, false);
+                contracts, header, csharp, embedding, csharpNamespace, check, false);
         }
 
         private static string Next(string[] args, ref int index)
