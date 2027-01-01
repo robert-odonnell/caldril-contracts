@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>caldril-servicegen</AssemblyName>
+    <RootNamespace>Caldril.ServiceGen</RootNamespace>
+  </PropertyGroup>
+
+</Project>

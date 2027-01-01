@@ -1,0 +1,13 @@
+{
+  "service": "args",
+  "className": "ArgsService",
+  "kind": 4,
+  "version": 2,
+  "errors": [
+    { "name": "BadRequest", "code": 1 }
+  ],
+  "operations": [
+    { "name": "count", "op": 1, "rights": ["invoke"], "request": [], "response": [{ "name": "count", "type": "i32" }] },
+    { "name": "get", "op": 2, "rights": ["invoke"], "request": [{ "name": "index", "type": "i32" }], "response": [{ "name": "value", "type": "string" }] }
+  ]
+}

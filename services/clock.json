@@ -1,0 +1,13 @@
+{
+  "service": "clock",
+  "className": "ClockService",
+  "kind": 3,
+  "version": 3,
+  "errors": [
+    { "name": "BadRequest", "code": 1 }
+  ],
+  "operations": [
+    { "name": "nowMs", "op": 1, "rights": ["invoke"], "request": [], "response": [{ "name": "ms", "type": "i64" }] },
+    { "name": "wallMs", "op": 2, "rights": ["invoke"], "request": [], "response": [{ "name": "ms", "type": "i64" }] }
+  ]
+}

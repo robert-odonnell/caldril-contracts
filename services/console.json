@@ -1,0 +1,19 @@
+{
+  "service": "console",
+  "className": "ConsoleService",
+  "kind": 1,
+  "version": 3,
+  "errors": [
+    { "name": "IoFailed", "code": 1 },
+    { "name": "BadRequest", "code": 2 }
+  ],
+  "operations": [
+    { "name": "write", "op": 1, "rights": ["write"], "request": [{ "name": "text", "type": "string" }], "response": [] },
+    { "name": "writeLine", "op": 2, "rights": ["write"], "request": [{ "name": "text", "type": "string" }], "response": [] },
+    { "name": "writeByte", "op": 3, "rights": ["write"], "request": [{ "name": "value", "type": "i32" }], "response": [] },
+    { "name": "readLine", "op": 4, "rights": ["read"], "waits": true, "request": [], "response": [{ "name": "line", "type": "string" }] },
+    { "name": "canRead", "op": 5, "rights": ["read"], "request": [], "response": [{ "name": "ready", "type": "i32" }] },
+    { "name": "tryReadChar", "op": 6, "rights": ["read"], "request": [], "response": [{ "name": "value", "type": "i32" }] },
+    { "name": "writeErrorLine", "op": 7, "rights": ["write"], "request": [{ "name": "text", "type": "string" }], "response": [] }
+  ]
+}

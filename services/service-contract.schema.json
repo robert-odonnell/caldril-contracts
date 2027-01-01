@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caldril-lang.org/schemas/service-contract.schema.json",
+  "title": "Caldril world-service contract",
+  "description": "A world-service contract (CONTRACT-SERVICE-004). The contract is the shared artifact: the C++ constants a host builds against and the .NET interface a host implements are both generated from it by caldril-servicegen. This schema describes the file's shape for editors and third-party tooling; caldril-servicegen enforces it, along with the rules a schema cannot state (operation and error numbers unique, at most one response field, int.MaxValue reserved for Unhandled).",
+  "type": "object",
+  "required": ["service", "className", "kind", "version", "errors", "operations"],
+  "additionalProperties": false,
+  "properties": {
+    "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "description": "The service's short name. Its qualified name is rill.service.<service>, whose FNV-1a 32-bit hash is the contract identity a client binds against, so renaming a service is a new contract."
+    },
+    "className": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$",
+      "description": "The stem of the generated .NET interface, dispatcher and stub."
+    },
+    "kind": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 255,
+      "description": "The service kind a grant and the wire protocol carry. 1 through 15 are reserved for services the Caldril project defines; 16 through 255 are host-defined. Nothing resolves a kind by name, so two independently shipped services that pick the same number are told apart by contract identity."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Bumped whenever an operation is added or an operation that answered with nothing gains its response field. A client binds only to a service whose version is at least its own; nothing existing is reordered, changed or removed, which is what makes an older client safe against a newer service. Any other change to a message is a new contract."
+    },
+    "errors": {
+      "type": "array",
+      "description": "The positive error codes this service may answer with. Negative codes are VM outcomes and are not the contract's to name.",
+      "items": {
+        "type": "object",
+        "required": ["name", "code"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "not": { "const": "Unhandled" },
+            "description": "Unhandled is reserved for the code a generated host dispatcher answers with when an operation throws something this contract does not name."
+          },
+          "code": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646,
+            "description": "2147483647 is the reserved Unhandled code."
+          }
+        }
+      }
+    },
+    "types": {
+      "type": "array",
+      "description": "Record types this contract's fields name. A record is encoded exactly as a message is - its fields in declaration order, inline, with no tag and no length - so a record is not a new idea on the wire but the rule the message already follows, said again one level down. A record may not contain itself, directly or through another record, because writing one would never finish.",
+      "items": {
+        "type": "object",
+        "required": ["name", "fields"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "description": "How a field names this type. Distinct from every scalar's name and from every other record's."
+          },
+          "fields": { "$ref": "#/$defs/fields" }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "op", "rights", "request", "response"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+          "op": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The operation number on the wire. Stable for the life of the contract."
+          },
+          "rights": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["invoke", "read", "write"] },
+            "description": "The calling binding must hold at least one of these, or the request traps GrantMissing. The union of every operation's rights, plus delegate, is the rights domain a grant for this service may carry."
+          },
+          "waits": {
+            "type": "boolean",
+            "default": false,
+            "description": "True when the answer depends on something other than the host doing the work: a person, a message, or another fiber of the requesting isolate. Other fibers then run while the request is parked. Without it, a request holds its fiber's turn until the host answers, so a program's order does not depend on when that is. Frozen for the life of the contract."
+          },
+          "request": { "$ref": "#/$defs/fields" },
+          "response": {
+            "description": "At most one field. A service that answers with several values declares a record type and answers with one field of it.",
+            "allOf": [{ "$ref": "#/$defs/fields" }, { "maxItems": 1 }]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fields": {
+      "type": "array",
+      "description": "Fields appear in this order on the wire and are decoded in sequence. A decoder stops after the fields its own contract declares and ignores what follows. A request's fields and a record's fields are frozen for the life of the contract.",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+          "type": {
+            "type": "string",
+            "pattern": "^(list<){0,3}(i32|i64|f32|f64|string|bytes|[A-Z][A-Za-z0-9]*)>{0,3}$",
+            "description": "A scalar, a record type this contract declares, or list<T> around either. i32 and f32 are four little-endian bytes, i64 and f64 eight, floats as their IEEE 754 bit patterns. A string (UTF-8) or bytes field carries a four-byte little-endian length and then that many bytes, so it delimits itself and may appear at any position. A record is its fields inline, in declaration order. A list is a four-byte little-endian element count and then that many encoded elements. caldril-servicegen checks what this pattern cannot: that the angle brackets balance, that a named record is declared, and that nesting stays within four levels."
+          }
+        }
+      }
+    }
+  }
+}

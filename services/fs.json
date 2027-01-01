@@ -1,0 +1,20 @@
+{
+  "service": "fs",
+  "className": "FileSystemService",
+  "kind": 2,
+  "version": 2,
+  "errors": [
+    { "name": "OpenFailed", "code": 1 },
+    { "name": "Denied", "code": 2 },
+    { "name": "InvalidHandle", "code": 3 },
+    { "name": "IoFailed", "code": 4 },
+    { "name": "BadRequest", "code": 5 }
+  ],
+  "operations": [
+    { "name": "open", "op": 1, "rights": ["read", "write"], "request": [{ "name": "mode", "type": "i32" }, { "name": "path", "type": "string" }], "response": [{ "name": "handle", "type": "i32" }] },
+    { "name": "close", "op": 2, "rights": ["read", "write"], "request": [{ "name": "handle", "type": "i32" }], "response": [] },
+    { "name": "read", "op": 3, "rights": ["read"], "request": [{ "name": "handle", "type": "i32" }, { "name": "count", "type": "i32" }], "response": [{ "name": "data", "type": "bytes" }] },
+    { "name": "write", "op": 4, "rights": ["write"], "request": [{ "name": "handle", "type": "i32" }, { "name": "data", "type": "bytes" }], "response": [{ "name": "written", "type": "i32" }] },
+    { "name": "seek", "op": 5, "rights": ["read", "write"], "request": [{ "name": "handle", "type": "i32" }, { "name": "offset", "type": "i32" }, { "name": "whence", "type": "i32" }], "response": [{ "name": "position", "type": "i32" }] }
+  ]
+}
